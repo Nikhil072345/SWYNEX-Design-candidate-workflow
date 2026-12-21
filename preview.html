@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SWYNEX · Candidate Workflow Studio</title>
+  <style>:root {
+  --ink:#17243b; --muted:#61718a; --line:#dce4ef; --paper:#fff; --bg:#f2f5fa;
+  --blue:#2457c5; --nav:#142440; --soft:#eaf0ff; --green:#087653;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink); background:var(--bg); line-height:1.5;
+}
+* { box-sizing:border-box }
+body { margin:0 }
+button,select,input { font:inherit }
+button,select { cursor:pointer }
+button:focus-visible,select:focus-visible,input:focus-visible { outline:3px solid #739cff; outline-offset:2px }
+.shell { min-height:100vh; display:grid; grid-template-columns:230px minmax(0,1fr) }
+.sidebar { background:var(--nav); color:white; padding:26px 16px; display:flex; flex-direction:column; gap:18px }
+.brand { display:flex; align-items:center; gap:11px; padding:0 5px 22px; border-bottom:1px solid #34435d }
+.brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(145deg,#729bff,#285bce); font-size:25px; font-weight:800 }
+.brand strong { font-size:19px; letter-spacing:.06em }
+.brand small,.side-note small { display:block; color:#b8c8e3; font-size:12px }
+.nav-label,.eyebrow { font-size:11px; letter-spacing:.13em; font-weight:750 }
+.nav-label { color:#9fb2d1; padding:0 11px }
+nav { display:grid; gap:5px }
+.nav { border:0; color:#d5e1f5; background:transparent; text-align:left; border-radius:9px; padding:11px 12px; font-weight:550 }
+.nav span { display:inline-block; width:26px; font-size:18px }
+.nav:hover,.nav.active { background:#2a3e62; color:#fff }
+.nav.active { box-shadow:inset 3px 0 #79a2ff }
+.side-note { margin-top:auto; padding:13px 10px; border:1px solid #354660; border-radius:10px; font-size:13px }
+.live-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#63d9a3; margin-right:6px }
+main { min-width:0 }
+.topbar { background:#fff; border-bottom:1px solid var(--line); padding:15px clamp(18px,3vw,44px); display:flex; justify-content:space-between; align-items:center; gap:15px }
+.eyebrow { color:var(--blue) }
+.breadcrumb { color:var(--muted); font-size:14px }
+.breadcrumb span { padding:0 5px; color:#9ba9bc }
+.persona { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; font-weight:650 }
+select,input { border:1px solid #bac8da; border-radius:8px; padding:8px 11px; color:var(--ink); background:white }
+.content { max-width:1540px; margin:auto; padding:clamp(18px,3vw,44px) }
+h1,h2,h3,p { margin-top:0 }
+h1 { font-size:clamp(27px,3vw,40px); line-height:1.15; letter-spacing:-.045em; margin-bottom:8px }
+h2 { font-size:22px; letter-spacing:-.025em; margin-bottom:12px }
+h3 { font-size:17px; margin-bottom:8px }
+.sub { color:var(--muted); margin-bottom:22px; max-width:760px }
+.metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:20px 0 }
+.metric,.panel { background:var(--paper); border:1px solid var(--line); border-radius:15px; box-shadow:0 3px 12px #263a5a08 }
+.metric { padding:18px; min-height:112px; border-top:3px solid #7297ef }
+.metric:nth-child(2) { border-top-color:#8d72d8 }
+.metric:nth-child(3) { border-top-color:#d99b37 }
+.metric:nth-child(4) { border-top-color:#3caa80 }
+.metric span,.muted { color:var(--muted); font-size:14px }
+.metric strong { display:block; font-size:32px; line-height:1.3; letter-spacing:-.04em }
+.panel { padding:20px; margin-bottom:18px; min-width:0 }
+.split { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr); gap:16px; align-items:start }
+.panel-head,.filters,.actions { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap }
+.filters { justify-content:flex-start; margin:12px 0 }
+.filters input { flex:1; min-width:140px }
+.table-wrap { overflow:auto }
+table { width:100%; border-collapse:collapse; font-size:14px; text-align:left }
+th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.07em; background:#f3f6fb }
+th,td { padding:10px 9px; border-bottom:1px solid var(--line); vertical-align:top }
+td { white-space:nowrap }
+.row-button { border:0; padding:2px 0; background:transparent; color:var(--blue); font-weight:700; text-align:left }
+tr.selected td { background:#edf3ff }
+.badge { display:inline-block; border-radius:100px; padding:3px 9px; font-size:12px; font-weight:700; background:#edf1f7; color:#4b5d77; white-space:nowrap }
+.badge.submitted,.badge.screening { background:#e4edff; color:#2452ad }
+.badge.interview,.badge.offer,.badge.offer_accepted { background:#f0e9ff; color:#6442ad }
+.badge.hired { background:#dff5ea; color:#087653 }
+.badge.rejected,.badge.withdrawn { background:#fce8e7; color:#a03c3a }
+.badge.closed_unclassified { background:#fff0d5; color:#80540c }
+.detail dl { margin:12px 0 }
+.detail dt { color:var(--muted); font-size:12px; margin-top:9px }
+.detail dd { margin:0; font-weight:600; overflow-wrap:anywhere }
+.primary { background:var(--blue); color:#fff; border:0; padding:10px 14px; border-radius:9px; font-weight:650 }
+.primary:hover { background:#1946a8 }
+.primary:disabled { opacity:.6; cursor:wait }
+.actions { justify-content:flex-start }
+.secondary-danger { color:#a03c3a; background:#fff; border:1px solid #dfb5b3 }
+.secondary-danger:hover { background:#fce8e7 }
+.notice { background:#e1f5eb; color:#125d43; border:1px solid #a5d8bd; padding:12px 15px; border-radius:10px; margin-bottom:16px }
+.notice.error { background:#fff0ef; color:#92352f; border-color:#efc2bf }
+.flow { display:flex; gap:8px; overflow:auto; padding:4px 0 12px }
+.step { flex:0 0 128px; border:1px solid #bfcfeb; background:#edf3ff; border-radius:10px; padding:12px; position:relative }
+.step b,.step small { display:block }
+.step small { color:var(--muted); font-size:12px }
+.step:last-child { background:#e2f4ea; border-color:#a5d8bd }
+.bars { display:grid; gap:9px }
+.bar-row { display:grid; grid-template-columns:145px 1fr 28px; gap:10px; align-items:center; font-size:13px }
+.track { height:9px; background:#e8edf5; border-radius:20px; overflow:hidden }
+.fill { height:100%; background:#547fe0; border-radius:20px }
+.callout { background:#f1f5fc; padding:12px 14px; border-radius:10px; color:#445773; font-size:14px }
+.empty { color:var(--muted); padding:15px 0 }
+code { background:#edf1f7; padding:2px 5px; border-radius:4px }
+@media(max-width:1100px) { .split { grid-template-columns:1fr } }
+@media(max-width:760px) {
+  .shell { display:block }
+  .sidebar { padding:12px; gap:9px }
+  .brand { padding:0; border:0 }
+  .brand-mark { width:34px; height:34px; font-size:20px }
+  .nav-label,.side-note { display:none }
+  nav { display:flex; overflow:auto }
+  .nav { white-space:nowrap; padding:8px 10px; font-size:13px }
+  .nav span { width:auto; margin-right:4px; font-size:15px }
+  .topbar,.persona { flex-wrap:wrap }
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .panel { padding:15px }
+}
+</style>
+  
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">S</div><div><strong>SWYNEX</strong><small>Workflow Studio</small></div></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav aria-label="Workspace navigation">
+        <button class="nav active" data-page="overview"><span>◫</span> Overview</button>
+        <button class="nav" data-page="applications"><span>▤</span> Applications</button>
+        <button class="nav" data-page="workflow"><span>⇄</span> Workflow map</button>
+        <button class="nav" data-page="audit"><span>◷</span> Activity log</button>
+        <button class="nav" data-page="data"><span>▦</span> Data guide</button>
+      </nav>
+      <div class="side-note"><span class="live-dot"></span> Local simulation<small>Fictional recruitment portal</small></div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><span class="eyebrow">RECRUITMENT PORTAL</span><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div></div>
+        <label class="persona">Demo perspective
+          <select id="actor"><option value="recruiter">Recruiter</option><option value="candidate">Candidate</option><option value="viewer">Viewer</option></select>
+        </label>
+      </header>
+      <div class="content"><p class="callout">Offline preview · Changes stay in this browser when storage is available.</p>
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+        <div id="page" aria-live="polite"><p>Loading local workspace…</p></div>
+      </div>
+    </main>
+  </div>
+  <noscript>This local demonstration requires JavaScript.</noscript>
+<script>
+const initial = {"applications": [{"application_id": "APPLICATION-0001", "role": "owner", "status": "pending", "submitted_date": "Submitted Date 1", "reviewer_role": "recruiter", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": true, "recruiter_access": true}, {"application_id": "APPLICATION-0002", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 2", "reviewer_role": "viewer", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0003", "role": "owner", "status": "pending", "submitted_date": "Submitted Date 3", "reviewer_role": "viewer", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0004", "role": "requester", "status": "closed", "submitted_date": "Submitted Date 4", "reviewer_role": "recruiter", "state": "closed_unclassified", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0005", "role": "agent", "status": "closed", "submitted_date": "Submitted Date 5", "reviewer_role": "viewer", "state": "closed_unclassified", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0006", "role": "requester", "status": "pending", "submitted_date": "Submitted Date 1", "reviewer_role": "recruiter", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0007", "role": "owner", "status": "closed", "submitted_date": "Submitted Date 2", "reviewer_role": "recruiter", "state": "closed_unclassified", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0008", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 3", "reviewer_role": "recruiter", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0009", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 4", "reviewer_role": "recruiter", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0010", "role": "requester", "status": "closed", "submitted_date": "Submitted Date 5", "reviewer_role": "viewer", "state": "closed_unclassified", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0011", "role": "agent", "status": "open", "submitted_date": "Submitted Date 1", "reviewer_role": "recruiter", "state": "screening", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0012", "role": "owner", "status": "closed", "submitted_date": "Submitted Date 2", "reviewer_role": "recruiter", "state": "closed_unclassified", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0013", "role": "owner", "status": "pending", "submitted_date": "Submitted Date 3", "reviewer_role": "recruiter", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0014", "role": "requester", "status": "pending", "submitted_date": "Submitted Date 4", "reviewer_role": "recruiter", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0015", "role": "owner", "status": "open", "submitted_date": "Submitted Date 5", "reviewer_role": "viewer", "state": "screening", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0016", "role": "owner", "status": "open", "submitted_date": "Submitted Date 1", "reviewer_role": "recruiter", "state": "screening", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0017", "role": "owner", "status": "open", "submitted_date": "Submitted Date 2", "reviewer_role": "recruiter", "state": "screening", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0018", "role": "requester", "status": "open", "submitted_date": "Submitted Date 3", "reviewer_role": "recruiter", "state": "screening", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0019", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 4", "reviewer_role": "viewer", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0020", "role": "requester", "status": "open", "submitted_date": "Submitted Date 5", "reviewer_role": "recruiter", "state": "screening", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0021", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 1", "reviewer_role": "viewer", "state": "submitted", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0022", "role": "owner", "status": "open", "submitted_date": "Submitted Date 2", "reviewer_role": "recruiter", "state": "screening", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0023", "role": "agent", "status": "open", "submitted_date": "Submitted Date 3", "reviewer_role": "viewer", "state": "screening", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "APPLICATION-0024", "role": "owner", "status": "open", "submitted_date": "Submitted Date 4", "reviewer_role": "viewer", "state": "screening", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": false, "recruiter_access": true}, {"application_id": "DEMO-DRAFT-0001", "role": "requester", "status": "pending", "submitted_date": "Synthetic draft", "reviewer_role": "recruiter", "state": "draft", "submitted_at": null, "date_quality": "unverified", "version": 0, "candidate_access": true, "recruiter_access": true}], "events": [], "policy": {"states": ["draft", "submitted", "screening", "interview", "offer", "offer_accepted", "hired", "rejected", "withdrawn", "closed_unclassified"], "actors": ["candidate", "recruiter", "viewer"], "legacy_status": {"pending": "submitted", "open": "screening", "closed": "closed_unclassified"}, "transitions": [{"source": "draft", "target": "submitted", "actor": "candidate", "action": "submit"}, {"source": "submitted", "target": "withdrawn", "actor": "candidate", "action": "withdraw"}, {"source": "screening", "target": "withdrawn", "actor": "candidate", "action": "withdraw"}, {"source": "interview", "target": "withdrawn", "actor": "candidate", "action": "withdraw"}, {"source": "offer", "target": "withdrawn", "actor": "candidate", "action": "withdraw"}, {"source": "submitted", "target": "screening", "actor": "recruiter", "action": "start_screening"}, {"source": "screening", "target": "interview", "actor": "recruiter", "action": "schedule_interview"}, {"source": "interview", "target": "offer", "actor": "recruiter", "action": "issue_offer"}, {"source": "offer_accepted", "target": "hired", "actor": "recruiter", "action": "confirm_hire"}, {"source": "submitted", "target": "rejected", "actor": "recruiter", "action": "reject"}, {"source": "screening", "target": "rejected", "actor": "recruiter", "action": "reject"}, {"source": "interview", "target": "rejected", "actor": "recruiter", "action": "reject"}, {"source": "offer", "target": "rejected", "actor": "recruiter", "action": "reject"}, {"source": "offer", "target": "offer_accepted", "actor": "candidate", "action": "accept_offer"}]}};
+let saved = JSON.parse(JSON.stringify(initial));
+const storageKey = "swynex-task1-preview-v1";
+try {
+  const previous = JSON.parse(localStorage.getItem(storageKey));
+  if (previous && Array.isArray(previous.applications) && Array.isArray(previous.events)) saved = previous;
+} catch (_) {}
+const originalFetch = window.fetch.bind(window);
+window.fetch = async function(url, options) {
+  if (url === "/api/bootstrap") return Response.json(saved);
+  if (url !== "/api/transition") return originalFetch(url, options);
+  const q = JSON.parse(options.body);
+  const r = saved.applications.find(a => a.application_id === q.application_id);
+  if (!r) return Response.json({error:"Application not found"}, {status:404});
+  if (q.version !== r.version) return Response.json({error:"Application changed"}, {status:409});
+  const scoped = q.actor === "candidate" ? r.candidate_access :
+                 q.actor === "recruiter" && r.recruiter_access;
+  const rule = saved.policy.transitions.find(t=>t.source===r.state && t.actor===q.actor && t.action===q.action);
+  if (!scoped || !rule) return Response.json({error:"Transition not permitted"}, {status:403});
+  const now = new Date().toISOString(), old = r.state;
+  r.state = rule.target; r.version++;
+  if (old === "draft" && r.state === "submitted") { r.submitted_at=now; r.date_quality="timestamp"; }
+  saved.events.unshift({id:Date.now(),application_id:r.application_id,actor:q.actor,action:q.action,
+    previous_state:old,next_state:r.state,occurred_at:now});
+  try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {}
+  return Response.json({state:r.state,version:r.version});
+};
+</script><script>"use strict";
+const $ = id => document.getElementById(id);
+const names = {draft:"Draft",submitted:"Submitted",screening:"Screening",interview:"Interview",
+  offer:"Offer",offer_accepted:"Offer accepted",hired:"Hired",rejected:"Rejected",
+  withdrawn:"Withdrawn",closed_unclassified:"Closed · unclassified"};
+const pageNames = {overview:"Overview",applications:"Applications",workflow:"Workflow map",audit:"Activity log",data:"Data guide"};
+const actionNames = {submit:"Submit application",withdraw:"Withdraw",start_screening:"Start screening",
+  schedule_interview:"Schedule interview",issue_offer:"Issue offer",accept_offer:"Accept offer",
+  confirm_hire:"Confirm hire",reject:"Reject application"};
+let data = null, page = "overview", actor = "recruiter", selected = "", query = "", filter = "";
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label = state => names[state] || state;
+const badge = state => '<span class="badge '+esc(state)+'">'+esc(label(state))+'</span>';
+const visible = () => (data?.applications || []).filter(r => actor === "candidate" ? r.candidate_access : r.state !== "draft");
+const title = (h, sub) => '<h1>'+esc(h)+'</h1><p class="sub">'+esc(sub)+'</p>';
+function notice(message, error=false) {
+  const box = $("notice"); box.textContent = message; box.className = "notice"+(error?" error":""); box.hidden = false;
+}
+async function refresh() {
+  const response = await fetch("/api/bootstrap");
+  if (!response.ok) throw Error("Could not load the local workspace.");
+  data = await response.json();
+  const records = visible();
+  if (!records.some(r => r.application_id === selected)) selected = records[0]?.application_id || "";
+}
+function metrics(records) {
+  const groups = [
+    ["Applications",records.length,"In this perspective"],
+    ["In review",records.filter(r=>["submitted","screening","interview"].includes(r.state)).length,"Submitted to interview"],
+    ["Offers",records.filter(r=>["offer","offer_accepted"].includes(r.state)).length,"Awaiting completion"],
+    ["Completed",records.filter(r=>["hired","rejected","withdrawn","closed_unclassified"].includes(r.state)).length,"Closed outcomes"]
+  ];
+  return '<div class="metrics">'+groups.map(g=>'<div class="metric"><span>'+esc(g[0])+'</span><strong>'+g[1]+'</strong><span>'+esc(g[2])+'</span></div>').join("")+'</div>';
+}
+function rows() {
+  const q = query.toLowerCase();
+  return visible().filter(r=>(!filter || r.state===filter) && (r.application_id+" "+label(r.state)).toLowerCase().includes(q));
+}
+function renderRows() {
+  const body = $("rows"); if (!body) return;
+  const records = rows();
+  body.innerHTML = records.map(r=>'<tr class="'+(r.application_id===selected?"selected":"")+'"><td><button class="row-button" data-id="'+esc(r.application_id)+'">'+esc(r.application_id)+'</button></td><td>'+badge(r.state)+'</td><td>'+esc(r.role)+'</td></tr>').join("")
+    || '<tr><td colspan="3" class="empty">No matching applications.</td></tr>';
+  $("count").textContent = records.length+" results";
+}
+function detail() {
+  const r = visible().find(x=>x.application_id===selected);
+  if (!r) return '<section class="panel"><h2>Application details</h2><p class="empty">Select an application.</p></section>';
+  const scoped = actor==="candidate" ? r.candidate_access : actor==="recruiter" && r.recruiter_access;
+  const rules = scoped ? data.policy.transitions.filter(t=>t.source===r.state && t.actor===actor) : [];
+  const actions = rules.map(t=>'<button class="primary '+(["reject","withdraw"].includes(t.action)?"secondary-danger":"")+'" data-action="'+esc(t.action)+'">'+esc(actionNames[t.action] || t.action)+'</button>').join(" ");
+  return '<section class="panel detail"><h2>Application details</h2>'+badge(r.state)+
+    '<dl>'+[["Application ID",r.application_id],["Source role",r.role],["Source status",r.status],
+      ["Source date",r.submitted_date],["Submitted timestamp",r.submitted_at || "Unverified"],
+      ["Source reviewer role",r.reviewer_role],["Version",r.version]].map(p=>'<dt>'+esc(p[0])+'</dt><dd>'+esc(p[1])+'</dd>').join("")+
+    '</dl><h3>Available actions</h3><div class="actions">'+(actions || '<p class="muted">No permitted actions in this perspective.</p>')+'</div>'+
+    '<p class="muted">Actions are checked and recorded in the activity log.</p></section>';
+}
+function applications() {
+  const records = visible();
+  const options = data.policy.states.map(s=>'<option value="'+esc(s)+'" '+(s===filter?"selected":"")+'>'+esc(label(s))+'</option>').join("");
+  return '<div class="split"><section class="panel"><div class="panel-head"><h2>Applications</h2><span id="count" class="muted"></span></div>'+
+    '<div class="filters"><input id="search" aria-label="Search applications" placeholder="Search ID or state" value="'+esc(query)+'">'+
+    '<select id="filter" aria-label="Filter by state"><option value="">All states</option>'+options+'</select></div>'+
+    '<div class="table-wrap"><table><thead><tr><th>Application</th><th>State</th><th>Source role</th></tr></thead><tbody id="rows"></tbody></table></div></section>'+detail()+'</div>';
+}
+function flow() {
+  const steps = [["draft","Start"],["submitted","Candidate submits"],["screening","Recruiter screens"],
+    ["interview","Recruiter schedules"],["offer","Recruiter issues"],["offer_accepted","Candidate accepts"],["hired","Recruiter confirms"]];
+  return title("Workflow map","A shared application lifecycle with explicit actor permissions.")+
+    '<section class="panel"><h2>Main lifecycle</h2><div class="flow">'+steps.map((s,i)=>
+      '<div class="step"><small>Step '+(i+1)+'</small><b>'+esc(label(s[0]))+'</b><small>'+esc(s[1])+'</small></div>').join("")+
+    '</div><p class="callout">Candidates can withdraw and assigned recruiters can reject at submitted, screening, interview or offer. Closed imports remain unclassified until verified.</p></section>'+
+    '<section class="panel"><h2>Transition permissions</h2><div class="table-wrap"><table><thead><tr><th>From</th><th>Action</th><th>Actor</th><th>To</th></tr></thead><tbody>'+
+    data.policy.transitions.map(t=>'<tr><td>'+badge(t.source)+'</td><td>'+esc(t.action)+'</td><td>'+esc(t.actor)+'</td><td>'+badge(t.target)+'</td></tr>').join("")+
+    '</tbody></table></div></section>';
+}
+function audit() {
+  return title("Activity log","Successful transitions are saved locally. The latest 50 events appear here.")+
+    '<section class="panel"><h2>Recent events</h2><div class="table-wrap"><table><thead><tr><th>Time (UTC)</th><th>Application</th><th>Actor</th><th>Action</th><th>Change</th></tr></thead><tbody>'+
+    (data.events.map(e=>'<tr><td>'+esc(e.occurred_at)+'</td><td>'+esc(e.application_id)+'</td><td>'+esc(e.actor)+'</td><td>'+esc(e.action)+'</td><td>'+badge(e.previous_state)+' → '+badge(e.next_state)+'</td></tr>').join("") ||
+      '<tr><td colspan="5" class="empty">No transitions yet. Change an application to create an event.</td></tr>')+'</tbody></table></div></section>';
+}
+function guide() {
+  return title("Data guide","How the supplied synthetic records become workflow applications.")+
+    '<section class="panel"><h2>Source fields</h2><div class="table-wrap"><table><thead><tr><th>Field</th><th>Handling</th></tr></thead><tbody>'+
+    [["application_id","Preserved as text and used as the unique identifier."],["role","Preserved as source metadata: owner, agent or requester."],
+      ["status","Mapped from pending, open or closed to workflow states."],["submitted_date","Preserved verbatim. Placeholder dates remain unverified."],
+      ["reviewer_role","Preserved as source metadata: recruiter or viewer."]].map(x=>'<tr><td><code>'+esc(x[0])+'</code></td><td>'+esc(x[1])+'</td></tr>').join("")+
+    '</tbody></table></div></section><section class="panel"><h2>Mapping decisions</h2><p>Pending → Submitted · Open → Screening · Closed → Closed unclassified</p>'+
+    '<p class="callout">Source roles do not grant permissions. Demo ownership and assignment are separate server-side fixtures. The extra DEMO-DRAFT-0001 record is synthetic and exists to demonstrate submission.</p>'+
+    '<p>Only timezone-aware ISO timestamps are derived from source dates. A new draft submission records the current UTC time.</p></section>';
+}
+function render() {
+  if (!data) return;
+  $("crumb").textContent = pageNames[page];
+  document.querySelectorAll(".nav").forEach(b=>{b.classList.toggle("active",b.dataset.page===page);b.setAttribute("aria-current",b.dataset.page===page?"page":"false")});
+  let html = "";
+  if (page==="overview") html = title("Recruitment overview","Explore the simulated candidate lifecycle and review application progress.")+metrics(visible())+applications();
+  if (page==="applications") html = title("Applications","Search records and perform permitted workflow actions.")+applications();
+  if (page==="workflow") html = flow();
+  if (page==="audit") html = audit();
+  if (page==="data") html = guide();
+  $("page").innerHTML = html;
+  if (page==="overview" || page==="applications") {
+    renderRows();
+    $("search").addEventListener("input",e=>{query=e.target.value;renderRows()});
+    $("filter").addEventListener("change",e=>{filter=e.target.value;renderRows()});
+  }
+}
+document.addEventListener("click", async e=>{
+  const nav = e.target.closest("[data-page]"), row = e.target.closest("[data-id]"), action = e.target.closest("[data-action]");
+  if (nav) {page=nav.dataset.page;render();return}
+  if (row) {selected=row.dataset.id;render();return}
+  if (action) {
+    const r=visible().find(x=>x.application_id===selected); if (!r) return;
+    action.disabled=true;
+    try {
+      const response=await fetch("/api/transition",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({application_id:r.application_id,version:r.version,actor,action:action.dataset.action})});
+      const result=await response.json();
+      await refresh(); render();
+      if (!response.ok) throw Error(result.error || "Transition denied.");
+      notice("Transition saved. New state: "+label(result.state)+".");
+    } catch (error) {notice(error.message,true);action.disabled=false}
+  }
+});
+$("actor").addEventListener("change",e=>{actor=e.target.value;selected="";query="";filter="";if(data){selected=visible()[0]?.application_id||"";render()}});
+refresh().then(render).catch(e=>notice(e.message,true));
+</script></body>
+</html>
